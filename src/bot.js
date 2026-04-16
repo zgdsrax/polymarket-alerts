@@ -12,8 +12,8 @@ class PolymarketAlertBot {
     this.config = this.loadConfig();
     this.alertConfig = this.loadAlertConfig();
     this.minBetUsd = this.config.min_bet_usd || 100000;
-    this.lastTradeTimestamps = new Set();
-    this.processedTrades = new Set();
+    this.lastAlerts = {}; // { marketId: timestamp } - track last alert per market
+    this.alertCooldownMs = 30 * 60 * 1000; // 30 min cooldown between same market alerts
   }
 
   loadConfig() {
@@ -182,8 +182,8 @@ ${marketQuestion.substring(0, 100)}${marketQuestion.length > 100 ? '...' : ''}
             };
 
             const key = `${marketId}-spread-${Math.floor(Date.now() / 60000)}`;
-            if (!this.processedTrades.has(key)) {
-              this.processedTrades.add(key);
+            if (!this.lastAlerts[marketId] || (Date.now() - this.lastAlerts[marketId]) > this.alertCooldownMs) {
+              this.lastAlerts[marketId] = Date.now();
               console.log(`  🐋 LARGE SPREAD: $${this.formatNumber(estimatedWhaleBet)} | ${question.substring(0, 50)}...`);
               await this.sendTelegramAlert(trade);
               alertCount++;
@@ -206,8 +206,8 @@ ${marketQuestion.substring(0, 100)}${marketQuestion.length > 100 ? '...' : ''}
             };
 
             const key = `${marketId}-volume-${Math.floor(Date.now() / 60000)}`;
-            if (!this.processedTrades.has(key)) {
-              this.processedTrades.add(key);
+            if (!this.lastAlerts[marketId] || (Date.now() - this.lastAlerts[marketId]) > this.alertCooldownMs) {
+              this.lastAlerts[marketId] = Date.now();
               console.log(`  🐋 HIGH VOLUME: $${this.formatNumber(estimatedBet)} | ${question.substring(0, 50)}...`);
               await this.sendTelegramAlert(trade);
               alertCount++;
@@ -218,10 +218,12 @@ ${marketQuestion.substring(0, 100)}${marketQuestion.length > 100 ? '...' : ''}
         await new Promise(r => setTimeout(r, 100));
       }
 
-      // Clean up old entries
-      if (this.processedTrades.size > 200) {
-        const arr = Array.from(this.processedTrades);
-        this.processedTrades = new Set(arr.slice(-100));
+      // Clean up old entries periodically
+      const now = Date.now();
+      for (const marketId of Object.keys(this.lastAlerts)) {
+        if (now - this.lastAlerts[marketId] > 60 * 60 * 1000) { // 1 hour
+          delete this.lastAlerts[marketId];
+        }
       }
 
       if (alertCount === 0) {

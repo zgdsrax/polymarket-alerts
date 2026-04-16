@@ -1,7 +1,7 @@
 # Polymarket Whale Alert Bot Configuration
 
 # Minimum bet amount in USD to trigger alert
-min_bet_usd: 100000  # 100K USD
+min_bet_usd: 200000  # 200K USD - raised to reduce spam
 
 # Bitquery API key (optional - works without it but limited)
 # Get from: https://bitquery.io

@@ -1,0 +1,17 @@
+# Polymarket Whale Alert Bot Configuration
+
+# Minimum bet amount in USD to trigger alert
+min_bet_usd: 100000  # 100K USD
+
+# Bitquery API key (optional - works without it but limited)
+# Get from: https://bitquery.io
+bitquery_api_key: ""
+
+# Check interval in minutes
+check_interval_minutes: 5
+
+# Enable/disable specific bet types
+filters:
+  min_amount_usd: 100000
+  only_buys: false  # Set true to only alert on BUY bets
+  only_sells: false  # Set true to only alert on SELL bets

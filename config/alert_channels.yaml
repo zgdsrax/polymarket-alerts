@@ -1,5 +1,5 @@
 # Alert Channels Configuration
 
 telegram:
-  bot_token: "8796391383:AAG3RNsFSC1StHsKiHdVxqqE-h6AtkDw4T4"
+  bot_token: "8653341017:AAHPRmjitYZIr0IZ9eKfbAeLJccw5DGekOU"
   chat_id: "427107923"
